@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구성원 협업 유형 진단</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background: #ffffff;
+      color: #111111;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .header {
+      border-bottom: 4px solid #6d28d9;
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      color: #111111;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 18px;
+      color: #444444;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    .section-title {
+      font-size: 22px;
+      margin: 0 0 18px;
+      color: #4c1d95;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #cccccc;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .scale-box {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding: 14px;
+      background: #fafafa;
+      border-radius: 14px;
+      border: 1px solid #eeeeee;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .question {
+      border-top: 1px solid #eeeeee;
+      padding: 22px 0;
+    }
+
+    .question:first-child {
+      border-top: none;
+    }
+
+    .question-text {
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .score-buttons {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .score-buttons input[type="radio"] {
+      display: none;
+    }
+
+    .score-buttons label {
+      margin: 0;
+      padding: 12px 6px;
+      text-align: center;
+      border: 1px solid #d8d8d8;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #ffffff;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .score-buttons input[type="radio"]:checked + label {
+      background: #6d28d9;
+      color: #ffffff;
+      border-color: #6d28d9;
+    }
+
+    .button-area {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 16px 24px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .primary-btn {
+      background: #6d28d9;
+      color: #ffffff;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .secondary-btn {
+      background: #111111;
+      color: #ffffff;
+      min-width: 150px;
+    }
+
+    .outline-btn {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #111111;
+      min-width: 150px;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .error {
+      margin-top: 16px;
+      padding: 14px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      border-radius: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    #resultArea {
+      display: none;
+    }
+
+    .result-header {
+      background: #f5f3ff;
+      border-left: 6px solid #6d28d9;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .result-header h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: #4c1d95;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .summary-item {
+      border: 1px solid #eeeeee;
+      border-radius: 14px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .summary-item strong {
+      display: block;
+      color: #666666;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .summary-item span {
+      font-size: 20px;
+      font-weight: 900;
+      color: #111111;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .report-table th,
+    .report-table td {
+      border: 1px solid #e5e5e5;
+      padding: 16px;
+      vertical-align: top;
+    }
+
+    .report-table th {
+      width: 230px;
+      background: #fafafa;
+      color: #4c1d95;
+      text-align: left;
+    }
+
+    .matrix-wrap {
+      margin-top: 24px;
+    }
+
+    .matrix {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      aspect-ratio: 1 / 1;
+      margin: 24px auto 10px;
+      border: 3px solid #111111;
+      background:
+        linear-gradient(to right, transparent 49.7%, #111111 49.7%, #111111 50.3%, transparent 50.3%),
+        linear-gradient(to bottom, transparent 49.7%, #111111 49.7%, #111111 50.3%, transparent 50.3%);
+    }
+
+    .quadrant {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-weight: 900;
+      color: #222222;
+      font-size: 16px;
+    }
+
+    .q1 { top: 0; right: 0; background: rgba(109,40,217,0.10); }
+    .q2 { top: 0; left: 0; background: rgba(109,40,217,0.04); }
+    .q3 { bottom: 0; right: 0; background: rgba(109,40,217,0.04); }
+    .q4 { bottom: 0; left: 0; background: rgba(0,0,0,0.03); }
+
+    .dot {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #6d28d9;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px #111111;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .axis-label {
+      text-align: center;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .y-label {
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: -10px;
+    }
+
+    .matrix-note {
+      text-align: center;
+      color: #555555;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 28px;
+      }
+
+      .info-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scale-box {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .score-buttons {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .report-table,
+      .report-table tbody,
+      .report-table tr,
+      .report-table th,
+      .report-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .report-table th {
+        border-bottom: none;
+      }
+
+      .quadrant {
+        font-size: 13px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .diagnosis-area,
+      .button-area,
+      .error {
+        display: none !important;
+      }
+
+      #resultArea {
+        display: block !important;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #cccccc;
+        break-inside: avoid;
+      }
+
+      button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>구성원 협업 유형 진단</h1>
+      <p>역량과 의욕을 기준으로 나의 협업 유형을 확인합니다.</p>
+    </header>
+
+    <section class="diagnosis-area">
+      <div class="card">
+        <h2 class="section-title">기본 정보</h2>
+        <div class="info-grid">
+          <div>
+            <label for="name">응답자명</label>
+            <input type="text" id="name" placeholder="이름을 입력하세요" />
+          </div>
+          <div>
+            <label for="team">소속/팀명</label>
+            <input type="text" id="team" placeholder="소속 또는 팀명을 입력하세요" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">응답 척도</h2>
+        <div class="scale-box">
+          <div>0 = 전혀 맞지 않다</div>
+          <div>1 = 맞지 않다</div>
+          <div>2 = 약간 맞지 않다</div>
+          <div>3 = 약간 일치된다</div>
+          <div>4 = 일치된다</div>
+          <div>5 = 완전히 일치된다</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">진단 문항</h2>
+        <div id="questionList"></div>
+
+        <div class="button-area">
+          <button class="primary-btn" onclick="showResult()">결과 보기</button>
+        </div>
+
+        <div id="errorBox" class="error">모든 문항에 응답해주세요.</div>
+      </div>
+    </section>
+
+    <section id="resultArea" class="card">
+      <div class="result-header">
+        <h2 id="resultType">최종 협업 유형</h2>
+        <p id="resultDesc">유형 설명이 표시됩니다.</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <strong>응답자명</strong>
+          <span id="resultName"></span>
+        </div>
+        <div class="summary-item">
+          <strong>소속/팀명</strong>
+          <span id="resultTeam"></span>
+        </div>
+        <div class="summary-item">
+          <strong>역량 점수</strong>
+          <span id="abilityScore"></span>
+        </div>
+        <div class="summary-item">
+          <strong>의욕 점수</strong>
+          <span id="motivationScore"></span>
+        </div>
+      </div>
+
+      <h2 class="section-title">협업 유형 결과 보고서</h2>
+      <table class="report-table">
+        <tr>
+          <th>최종 협업 유형</th>
+          <td id="tableType"></td>
+        </tr>
+        <tr>
+          <th>유형 설명</th>
+          <td id="tableDesc"></td>
+        </tr>
+        <tr>
+          <th>협업 강점</th>
+          <td id="tableStrength"></td>
+        </tr>
+        <tr>
+          <th>협업 시 주의점</th>
+          <td id="tableCaution"></td>
+        </tr>
+        <tr>
+          <th>함께 일하는 방법</th>
+          <td id="tableWork"></td>
+        </tr>
+        <tr>
+          <th>추천 커뮤니케이션 문장</th>
+          <td id="tableMessage"></td>
+        </tr>
+        <tr>
+          <th>교육 활동 질문</th>
+          <td id="tableQuestion"></td>
+        </tr>
+      </table>
+
+      <div class="matrix-wrap">
+        <h2 class="section-title">2x2 협업 유형 매트릭스</h2>
+        <div class="y-label">의욕 0~50</div>
+        <div class="matrix" id="matrix">
+          <div class="quadrant q1">주도적 성과자<br>역량 높음 · 의욕 높음</div>
+          <div class="quadrant q2">열성적 학습자<br>역량 낮음 · 의욕 높음</div>
+          <div class="quadrant q3">수동적 성과자<br>역량 높음 · 의욕 낮음</div>
+          <div class="quadrant q4">의기소침자<br>역량 낮음 · 의욕 낮음</div>
+          <div class="dot" id="resultDot"></div>
+        </div>
+        <div class="axis-label">역량 0~50</div>
+        <p class="matrix-note">가운데 기준선은 25점입니다. 보라색 점은 응답자의 결과 위치입니다.</p>
+      </div>
+
+      <div class="button-area">
+        <button class="secondary-btn" onclick="window.print()">인쇄하기</button>
+        <button class="outline-btn" onclick="resetDiagnosis()">다시 진단하기</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      "직무 수행 과정에서 발생하는 장애를 극복할 방법을 찾아내는 수완이 뛰어나다.",
+      "맡은 업무에서 항상 우수한 결과를 낳는다.",
+      "현재의 직무를 최소한 평균 이상으로 수행한다.",
+      "때때로 기존의 업무수행 방법보다 더 효율적인 업무수행 방법을 발견해 낸다.",
+      "직무나 과업을 수행하는 데 소요되는 시간이나 노력이 다른 사람보다 적게 걸린다.",
+      "대인관계 역량이 뛰어나 협업에서 능력을 발휘한다.",
+      "통상 첫 번에 일을 제대로 해낸다.",
+      "설령 더 능력이 있는 사람이 오더라도 지금 이 구성원이 하고 있는 만큼의 수준보다 더 잘하기는 어렵다.",
+      "대단히 능률적이기 때문에 만약에 그가 없다면 조직의 생산성이 크게 저하될 것이다.",
+      "통상 제때에 일을 끝낸다.",
+      "조직 내에서 자신의 역할 수행과 관련하여 빨리 발전하고자 하는 욕심이 있다.",
+      "다른 구성원들보다 더 열심히 일한다.",
+      "혁신적인 절차, 서비스 또는 제품의 개발에 대해 열성적인 태도를 보인다.",
+      "일과시간 이후에도 기꺼이 업무를 맡으려고 한다.",
+      "현재 부서에 더 오랫동안 근무하고자 할 정도로 지금의 일에 의욕을 가지고 있다.",
+      "통상 팀워크가 요구되는 일을 할 때 팀의 사기를 고취시켜 모두가 열정적으로 일할 수 있게 한다.",
+      "성장에 대한 욕구가 강하며, 더 무거운 책임을 맡으려고 한다.",
+      "조직이나 부서에 대한 고도의 헌신적 태도를 지니고 있다.",
+      "현재 수행하고 있는 일보다 더 수준 높은 일으로 기꺼이 맡으려고 한다.",
+      "조직문화에 잘 합치되고 있다."
+    ];
+
+    const resultData = {
+      "주도적 성과자": {
+        desc: "역량과 의욕이 모두 높은 유형으로, 팀 안에서 성과 창출과 협업 분위기 형성에 적극적으로 기여하는 구성원입니다.",
+        strength: "업무 이해도와 실행력이 높고, 문제 해결 과정에서 주도적으로 움직입니다. 팀의 목표를 자신의 역할과 연결해 생각하며, 주변 구성원에게 긍정적인 영향을 줄 수 있습니다.",
+        caution: "자신이 빠르게 판단하고 실행하는 과정에서 다른 구성원의 속도나 의견을 충분히 기다리지 못할 수 있습니다. 모든 일을 혼자 해결하려 하기보다 역할을 나누는 태도가 필요합니다.",
+        work: "자율성과 책임을 함께 부여하는 방식이 효과적입니다. 프로젝트 리딩, 동료 지원, 개선 아이디어 제안 등 팀 전체에 영향을 줄 수 있는 역할을 맡기면 좋습니다.",
+        message: "“이 부분은 당신이 중심을 잡고 진행해보면 좋겠습니다.”<br>“다른 팀원들이 함께 참여할 수 있도록 방향을 공유해줄 수 있을까요?”",
+        question: "나의 강점을 팀 전체의 성과로 확장하려면 어떤 행동이 필요할까요?<br>다른 구성원의 참여를 이끌어내기 위해 내가 조절해야 할 점은 무엇일까요?"
+      },
+      "열성적 학습자": {
+        desc: "의욕은 높지만 아직 역량이 충분히 형성되지 않은 유형으로, 성장 가능성이 크고 교육적 지원을 통해 빠르게 발전할 수 있는 구성원입니다.",
+        strength: "참여 태도가 적극적이고 새로운 일에 도전하려는 마음이 강합니다. 배우려는 자세가 좋고 팀 활동에서 긍정적인 에너지를 만들어낼 수 있습니다.",
+        caution: "의욕이 앞서지만 실행 방법이 명확하지 않으면 실수가 발생하거나 성과로 연결되지 않을 수 있습니다. 무조건적인 열정보다는 우선순위와 방법을 배우는 것이 중요합니다.",
+        work: "구체적인 방향, 단계별 과제, 명확한 피드백이 필요합니다. 처음부터 큰 역할을 맡기기보다 작은 성공 경험을 쌓게 하고 점차 난이도를 높이는 방식이 효과적입니다.",
+        message: "“좋은 의욕을 가지고 있으니, 이번에는 이 단계부터 차근차근 해봅시다.”<br>“먼저 이 기준에 맞춰 진행하고, 끝나면 함께 피드백해보겠습니다.”",
+        question: "현재 내가 가장 먼저 키워야 할 협업 역량은 무엇일까요?<br>의욕을 실제 성과로 연결하기 위해 필요한 행동은 무엇일까요?"
+      },
+      "수동적 성과자": {
+        desc: "역량은 높지만 의욕이 낮은 유형으로, 업무를 수행할 능력은 충분하지만 자발적 참여나 몰입도가 낮게 나타날 수 있는 구성원입니다.",
+        strength: "업무 처리 능력이 안정적이고 결과물의 완성도가 높습니다. 필요한 역할이 주어졌을 때 일정 수준 이상의 성과를 낼 가능성이 큽니다.",
+        caution: "스스로 움직이기보다 지시가 있을 때만 참여할 수 있으며, 팀의 변화나 새로운 시도에 소극적으로 반응할 수 있습니다. 낮은 의욕이 주변 구성원의 분위기에 영향을 줄 수 있습니다.",
+        work: "역할의 의미와 기대 수준을 명확히 전달해야 합니다. 단순 지시보다 이 일이 팀에 왜 중요한지 설명하고, 책임감과 인정 욕구를 자극하는 방식이 효과적입니다.",
+        message: "“이 역할은 팀 성과에 중요한 영향을 주기 때문에 당신의 경험이 필요합니다.”<br>“이번 업무에서 특히 당신이 강점을 발휘할 수 있는 부분은 이 지점입니다.”",
+        question: "내가 현재 일에서 의욕을 느끼지 못하는 이유는 무엇일까요?<br>다시 적극적으로 참여하기 위해 필요한 조건은 무엇일까요?"
+      },
+      "의기소침자": {
+        desc: "역량과 의욕이 모두 낮게 나타나는 유형으로, 협업 상황에서 자신감이 부족하거나 참여 의지가 낮아질 수 있는 구성원입니다.",
+        strength: "현재는 낮은 상태로 보일 수 있지만, 안전한 분위기와 적절한 지원이 제공되면 변화 가능성이 있습니다. 작은 성공 경험을 통해 자신감을 회복할 수 있습니다.",
+        caution: "과도한 요구나 비교는 더 큰 위축을 만들 수 있습니다. 업무 회피, 소극적 태도, 낮은 자기효능감이 반복되지 않도록 세심한 접근이 필요합니다.",
+        work: "작고 구체적인 역할부터 시작해야 합니다. 즉각적인 피드백과 격려를 제공하고, 실패보다 시도 자체를 인정하는 환경을 만드는 것이 중요합니다.",
+        message: "“처음부터 완벽하지 않아도 괜찮습니다. 이 부분부터 함께 시작해봅시다.”<br>“이번에는 작은 목표 하나를 정해서 성공 경험을 만들어봅시다.”",
+        question: "최근 내가 조금이라도 성취감을 느꼈던 경험은 무엇일까요?<br>협업에 다시 참여하기 위해 나에게 필요한 도움은 무엇일까요?"
+      }
+    };
+
+    const questionList = document.getElementById("questionList");
+
+    questions.forEach((question, index) => {
+      const questionDiv = document.createElement("div");
+      questionDiv.className = "question";
+
+      let buttons = "";
+      for (let i = 0; i <= 5; i++) {
+        buttons += `
+          <input type="radio" id="q${index + 1}_${i}" name="q${index + 1}" value="${i}">
+          <label for="q${index + 1}_${i}">${i}</label>
+        `;
+      }
+
+      questionDiv.innerHTML = `
+        <div class="question-text">${index + 1}. ${question}</div>
+        <div class="score-buttons">${buttons}</div>
+      `;
+
+      questionList.appendChild(questionDiv);
+    });
+
+    function showResult() {
+      const errorBox = document.getElementById("errorBox");
+      let scores = [];
+
+      for (let i = 1; i <= 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!selected) {
+          errorBox.style.display = "block";
+          return;
+        }
+        scores.push(Number(selected.value));
+      }
+
+      errorBox.style.display = "none";
+
+      const name = document.getElementById("name").value.trim() || "미입력";
+      const team = document.getElementById("team").value.trim() || "미입력";
+
+      const ability = scores.slice(0, 10).reduce((a, b) => a + b, 0);
+      const motivation = scores.slice(10, 20).reduce((a, b) => a + b, 0);
+
+      let type = "";
+
+      if (ability >= 25 && motivation >= 25) {
+        type = "주도적 성과자";
+      } else if (ability < 25 && motivation >= 25) {
+        type = "열성적 학습자";
+      } else if (ability >= 25 && motivation < 25) {
+        type = "수동적 성과자";
+      } else {
+        type = "의기소침자";
+      }
+
+      const data = resultData[type];
+
+      document.getElementById("resultName").innerText = name;
+      document.getElementById("resultTeam").innerText = team;
+      document.getElementById("abilityScore").innerText = `${ability} / 50`;
+      document.getElementById("motivationScore").innerText = `${motivation} / 50`;
+
+      document.getElementById("resultType").innerText = type;
+      document.getElementById("resultDesc").innerText = data.desc;
+
+      document.getElementById("tableType").innerText = type;
+      document.getElementById("tableDesc").innerText = data.desc;
+      document.getElementById("tableStrength").innerText = data.strength;
+      document.getElementById("tableCaution").innerText = data.caution;
+      document.getElementById("tableWork").innerText = data.work;
+      document.getElementById("tableMessage").innerHTML = data.message;
+      document.getElementById("tableQuestion").innerHTML = data.question;
+
+      const dot = document.getElementById("resultDot");
+      const x = (ability / 50) * 100;
+      const y = 100 - ((motivation / 50) * 100);
+
+      dot.style.left = `${x}%`;
+      dot.style.top = `${y}%`;
+
+      document.getElementById("resultArea").style.display = "block";
+      document.getElementById("resultArea").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetDiagnosis() {
+      document.querySelectorAll("input[type='radio']").forEach(input => input.checked = false);
+      document.getElementById("name").value = "";
+      document.getElementById("team").value = "";
+      document.getElementById("resultArea").style.display = "none";
+      document.getElementById("errorBox").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
